@@ -569,6 +569,7 @@ function recapSheet(wk){
     else fate=`${cl.toSave?`<b>${money(cl.toSave)}</b> went to savings.`:""} ${cl.toNext?`<b>${money(cl.toNext)}</b> was added to the next week's spending money.`:""}`;
   }
   const decide=!cl&&endLeft>0;
+  const canRedo=cl&&!cl.auto&&endLeft>0&&wk===addDays(currentWeek(),-7);
   openSheet(`<div class="row"><h2 style="color:var(--purple)">${px("star",14)} Week recap</h2><button class="btn sm" data-close type="button">Close</button></div>
     <div class="label" style="text-align:center">${nice(wk)} to ${nice(end)}</div>
     <div class="recap-big num" style="color:${color};text-shadow:0 0 16px ${color}">${endLeft<0?"-":""}${money(Math.abs(endLeft))}</div>
@@ -591,11 +592,12 @@ function recapSheet(wk){
       ${decide?`<div>You have <b style="color:var(--lime)">${money(endLeft)}</b> left. Keep some for this week; the rest goes to savings.</div>
         <label class="f" for="r_keep">Keep for this week<input id="r_keep" type="number" inputmode="decimal" min="0" max="${endLeft}" value="0"></label>
         <div class="btns"><button class="btn primary" id="r_go" type="button">Confirm</button><button class="btn" id="r_save" type="button">All to savings</button><button class="btn" id="r_keepall" type="button">Keep it all</button></div>`
-      :cl?`<div class="small">${fate}</div>`:`<div class="small muted">This week isn't over yet.</div>`}
+      :cl?`<div class="small">${fate}</div>${canRedo?`<button class="btn sm" id="r_redo" type="button" style="align-self:flex-start">Undo and choose again</button>`:""}`:`<div class="small muted">This week isn't over yet.</div>`}
     </div>`,()=>{
       $("r_go")?.addEventListener("click",()=>closeRoll(wk,parseFloat($("r_keep").value)));
       $("r_save")?.addEventListener("click",()=>closeRoll(wk,0));
       $("r_keepall")?.addEventListener("click",()=>closeRoll(wk,Infinity));
+      $("r_redo")?.addEventListener("click",()=>{haptic();withLevelCheck(()=>{delete S.closed[wk];persist();render()});recapSheet(wk)});
     });
 }
 function paySheet(){
