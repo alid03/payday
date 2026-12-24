@@ -396,10 +396,10 @@ function render(){
 
   // coming up
   const t0=notStarted?st.startDate:today();
-  const yearly=[["Claude",5,4,200],["Crunch yearly fee",6,8,60]].map(([n,m,d,a])=>{const y=parse(t0).getFullYear();let ds=`${y}-${pad(m)}-${pad(d)}`;if(ds<t0)ds=`${y+1}-${pad(m)}-${pad(d)}`;return {n,ds,a,days:daysBetween(t0,ds)}}).sort((a,b)=>a.days-b.days);
+  const yearly=[["Claude",5,4,200],["Crunch yearly fee",6,6,59.99],["Planet Fitness yearly fee",2,1,49],["Domain renewal (Namecheap)",3,12,19.98]].map(([n,m,d,a])=>{const y=parse(t0).getFullYear();let ds=`${y}-${pad(m)}-${pad(d)}`;if(ds<t0)ds=`${y+1}-${pad(m)}-${pad(d)}`;return {n,ds,a,days:daysBetween(t0,ds)}}).sort((a,b)=>a.days-b.days);
   h+=sec("coming",`<h2>${px("clock",14)} Coming up</h2>`,`<span class="tag gray">${yearly[0].days}d</span>`,
     `<div>${yearly.map(y=>`<div class="kv"><span>${y.n} &middot; ${nice(y.ds)} <span class="muted small">in ${y.days} days</span></span><b class="num">${money(y.a)}</b></div>`).join("")}</div>
-    <div class="small muted">Already covered by what stays in the bank. Nothing to do.</div>`);
+    <div class="small muted">These come out of your bank automatically. Your bank cushion covers them.</div>`);
 
   // bank money
   h+=sec("bank",`<h2>${px("lock",14)} Stays in the bank</h2>`,"",
