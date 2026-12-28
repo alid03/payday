@@ -179,6 +179,7 @@ const ICONS={
 };
 const px=(n,s=16)=>{const g=ICONS[n];let r="";g.forEach((row,y)=>[...row].forEach((c,x)=>{if(c==="#")r+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}));return `<svg class="px" width="${s}" height="${s}" viewBox="0 0 8 8" fill="currentColor" aria-hidden="true">${r}</svg>`};
 
+const APP_UPDATED="Dec 27, 2026"; // change this every time the app is updated
 const CATS=["Gas","Food","Eating out","Shopping","Fun","Other"];
 const LEVELS=[0,250,500,1000,2000,3500,5000,7500,10000,15000,20000,30000,50000];
 const DEFAULT={
@@ -429,6 +430,7 @@ function render(){
     <div class="btns"><button class="btn sm" id="exportBtn" type="button">Back up my data</button><button class="btn sm" id="importBtn" type="button">Restore a backup</button><button class="btn sm" id="foldAll" type="button">Collapse all</button><button class="btn sm" id="openAll" type="button">Expand all</button></div>
     <input type="file" id="importFile" accept=".json,application/json" hidden>`);
   h+=`<div class="sync" id="sync">${syncMsg}</div>`;
+  h+=`<div class="sync">App updated ${APP_UPDATED}</div>`;
 
   document.getElementById("app").innerHTML=h;
   zapKey=null;
