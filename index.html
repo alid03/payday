@@ -260,8 +260,9 @@ function calc(wk){
   const remaining=Math.max(0,st.bilStart-bilPaidBefore(wk));
   const bilDue=w.checks?.bil?(w.bilPaid||0):Math.min(st.bil,remaining);
   const saveDue=w.checks?.save?(w.savePaid||0):st.save+(st.bil-bilDue); // once BIL is paid off, that money goes to savings
-  const bank=st.gas+carIns+auto;
-  const cashapp=wk>="2026-12-27"?12:st.cashapp;
+  const amb=wk>="2026-12-27"?8:0; // Ambetter $31.78/mo paid from the bank
+  const bank=st.gas+carIns+auto+amb;
+  const cashapp=wk<"2026-12-27"?st.cashapp:(wk<"2027-08-01"?0:4);
   const base=w.pay-bilDue-saveDue-cashapp-bank;
   const ex=w.extras||[];
   const exSpend=ex.reduce((a,e)=>a+(e.amt-e.toSave),0), exSave=ex.reduce((a,e)=>a+e.toSave,0);
@@ -345,7 +346,8 @@ function render(){
   // payday missions
   const ms=[];
   if(c.bilDue)ms.push(["bil","Withdraw cash for your BIL",`Take out ${money(c.bilDue)} and give it to him · ${money(c.remaining)} left before this one`,c.bilDue]);
-  ms.push(["save","Set aside savings","Stays in your checking. Don't spend it.",c.saveDue],["cashapp","Load Cash App",wk>="2026-12-27"?"Covers Spotify (23rd) and Ambetter":"Covers Spotify (23rd) and Oscar (28th)",c.cashapp]);
+  ms.push(["save","Set aside savings","Stays in your checking. Don't spend it.",c.saveDue]);
+  if(c.cashapp>0)ms.push(["cashapp","Load Cash App",wk>="2026-12-27"?"Covers Spotify (23rd)":"Covers Spotify (23rd) and Oscar (28th)",c.cashapp]);
   const done=ms.filter(m=>w.checks?.[m[0]]).length;
   h+=sec("payday",`<h2>${px("cash",14)} Payday missions</h2>`,`<span class="tag ${done===ms.length?"lime":"gray"}">${done}/${ms.length}</span>`,
     `<div class="row small"><span class="muted">${D(wk)}</span><button class="btn sm" id="editPay" type="button">Paid <span class="digits">${money(w.pay)}</span> &middot; edit</button></div>
@@ -364,8 +366,8 @@ function render(){
   const mk=ref.slice(0,7), mon=S.monthly[mk]||{};
   const bills=[["zelle",1,"Zelle your brother","Car insurance",150],["spotify",23,"Spotify went through","From Cash App",12.99]];
   if(mk<"2026-12") bills.push(["oscar",28,"Oscar autopay went through","From Cash App, covers next month",102.43]);
-  else if(mk==="2026-12") bills.push(["oscaroff",27,"Turn off Oscar autopay","Before it charges on the 28th",0],["ambfirst",31,"Pay Ambetter first bill","Starts your coverage Jan 1",31.78]);
-  else bills.push(["ambetter",1,"Ambetter went through","Health insurance from Cash App",31.78]);
+  else if(mk==="2026-12") bills.push(["oscaroff",27,"Turn off Oscar autopay","Before it charges on the 28th",0],["ambfirst",31,"Pay Ambetter first bill","From your bank. Starts coverage Jan 1",31.78]);
+  else bills.push(["ambetter",1,"Ambetter went through","Health insurance from your bank",31.78]);
   const mName=parse(mk+"-01").toLocaleDateString("en-US",{month:"long"});
   const mdone=bills.filter(b=>mon[b[0]]).length;
   h+=sec("monthly",`<h2>${px("cal",14)} ${mName} missions</h2>`,`<span class="tag ${mdone===bills.length?"lime":"gray"}">${mdone}/${bills.length}</span>`,`<div class="missions">${bills.map(([k,day,t,sub,amt])=>{
@@ -406,6 +408,7 @@ function render(){
     `<div>
     <div class="kv"><span>Car insurance, Zelle on the 1st</span><b>$150/mo</b></div>
     <div class="kv"><span>Crunch + Collectr, automatic</span><b>$21/mo</b></div>
+    <div class="kv"><span>Ambetter health insurance</span><b>$31.78/mo</b></div>
     <div class="kv"><span>Gas</span><b>~$130/mo</b></div>
     <div class="kv"><span>Claude (May 4) + Crunch fee (Jun 8)</span><b>$260/yr</b></div>
     <div class="kv"><span>Your savings</span><b>${money(savingsTotal())}</b></div></div>
